@@ -3,7 +3,7 @@
 // We build this together. Type each step as we go.
 // =============================================================
 
-const API = "PASTE YOUR /exec WEB ADDRESS HERE";
+const API = "https://script.google.com/macros/s/AKfycbxzcYc8-DUx68u_T8ZfsmCnWpxHuY10h0hfEPuQAdOSUg6SCLpq9xuyXZ2kG364fX-H/exec";
 
 const form = document.getElementById("review-form");
 const submitButton = document.getElementById("submit-button");
@@ -42,7 +42,13 @@ function showMessage(text, type) {
 //   async function loadReviews()
 // ---------------------------------------------------------------
 
-
+async function loadReviews() {
+  const response = await fetch(API);
+  if (!response.ok) {
+    throw new Error("HTTP error " + response.status);
+  }
+  return await response.json();
+}
 
 // ---------------------------------------------------------------
 // STEP 2: show the reviews on the page
@@ -50,6 +56,35 @@ function showMessage(text, type) {
 //   async function startReviews()
 // ---------------------------------------------------------------
 
+function showReviews(reviews) {
+  if (reviews.length === 0) {
+    summary.textContent = "";
+    reviewsBox.innerHTML = "No reviews yet. Be the first to leave one!";
+    return;
+  }
+
+  let total = 0;
+  reviews.forEach(function (review) {
+    total = total + review.rating;
+  });
+
+  const average = (total / reviews.length).toFixed(1);
+  summary.textContent = average + "out of 5 || " + "Out of" + reviews.length + "reviews";
+
+let html = "";
+reviews.forEach(function (review) {
+  html += `
+    <article class="review">
+      <h3> ${clean(review.name)}</h3>
+      <span class="stars" aria-label="${review.rating} out of 5 stars">
+        ${stars(review.rating)}</span>
+      <p> ${clean(review.comment)} </p>
+      <p class="date"> ${clean(review.date)} </p>
+    </article>`;
+});
+
+  reviewsBox.innerHTML = html;
+}
 
 
 // ---------------------------------------------------------------
